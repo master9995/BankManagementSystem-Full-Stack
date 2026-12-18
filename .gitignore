@@ -1,0 +1,22 @@
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Frontend
+Frontend/node_modules/
+Frontend/.angular/
+Frontend/dist/
+Frontend/coverage/
+
+# Backend
+Backend/target/
+Backend/.env
+Backend/*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
