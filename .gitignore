@@ -1,22 +1,41 @@
-# IDE / OS
-.idea/
-.vscode/
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
 *.iml
-.DS_Store
-Thumbs.db
+*.ipr
 
-# Frontend
-Frontend/node_modules/
-Frontend/.angular/
-Frontend/dist/
-Frontend/coverage/
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-# Backend
-Backend/target/
-Backend/.env
-Backend/*.log
+### VS Code ###
+.vscode/
 
-# Secrets
+# Local environment and secrets
 .env
 .env.*
 !.env.example
+application-local.properties
+application-dev.properties
+*.log
