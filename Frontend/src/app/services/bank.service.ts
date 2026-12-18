@@ -24,10 +24,6 @@ export class BankService {
     return this.http.get<any>(`${this.api}/clients/by-account/${encodeURIComponent(accountNumber)}`);
   }
 
-  getById(path: string, id: number): Observable<any> {
-    return this.http.get<any>(`${this.api}/${path}/${id}`);
-  }
-
   create(path: string, data: any): Observable<any> {
     return this.http.post<any>(`${this.api}/${path}`, data);
   }

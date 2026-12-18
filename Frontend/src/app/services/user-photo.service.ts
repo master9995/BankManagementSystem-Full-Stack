@@ -20,8 +20,6 @@ export class UserPhotoService {
     try {
       localStorage.removeItem(`${this.keyPrefix}${userId}`);
     } catch {
-      // The backend deletion has already succeeded; a browser storage issue
-      // should not prevent the list from refreshing.
     }
   }
 }
