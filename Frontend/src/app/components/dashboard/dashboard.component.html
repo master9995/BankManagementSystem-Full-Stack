@@ -1,0 +1,24 @@
+<div class="page-heading">
+  <div><div class="eyebrow">ROYAL BANK · CONTROL CENTER</div><h1>Dashboard</h1><p>A clear view of your bank operations and accounts.</p></div>
+  <span class="status-pill"><span class="status-dot"></span> Management workspace</span>
+</div>
+
+<section class="welcome-panel">
+  <div class="welcome-copy"><span class="welcome-kicker">OPERATIONS AT A GLANCE</span><h2>Good to see you.<br><em>Your bank is in view.</em></h2><p>Manage client accounts, system access, and daily transfers from one workspace.</p></div>
+  <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-center"><svg viewBox="0 0 72 72"><path d="M10 29h52L36 12 10 29Z"/><path d="M15 34h42M18 57h36M13 62h46M22 35v20m14-20v20m14-20v20"/><path d="m47 20 8-6 7 5"/></svg></div><span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span></div>
+</section>
+
+<div class="stats-grid">
+  <div class="stat-card client-stat" *ngIf="auth.hasPermission(1)"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/><circle cx="17" cy="15" r="1"/></svg></span><small>Total clients</small><strong>{{ loading ? '—' : clients }}</strong><em>Bank accounts</em></div>
+  <div class="stat-card details-stat" *ngIf="auth.isAdministrator()"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2.5"/><path d="M5.5 17c.6-2 1.8-3 3.5-3s2.9 1 3.5 3m2-7h3m-3 4h3"/></svg></span><small>Personal details</small><strong>{{ persons }}</strong><em>Profiles linked to accounts</em></div>
+  <div class="stat-card transfer-stat" *ngIf="auth.hasPermission(32)"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4"/></svg></span><small>Transfers</small><strong>{{ transfers }}</strong><em>Recorded operations</em></div>
+  <div class="stat-card users-stat" *ngIf="auth.hasPermission(64)"><span class="stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.3-3.2 2.2-5 5.5-5s5.2 1.8 5.5 5M17 5.5a3 3 0 0 1 0 5.8m1.5 3c1.4.7 2.1 2.2 2.3 4.7"/></svg></span><small>System users</small><strong>{{ users }}</strong><em>Sign-in accounts</em></div>
+  <div class="stat-card balance-stat" *ngIf="auth.hasPermission(32)"><span class="stat-icon currency-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.8-.8-1.8-1.2-3.3-1.2-1.7 0-2.8.8-2.8 2s.9 1.8 2.8 2.2 2.8 1 2.8 2.1-1.2 2.1-3 2.1c-1.4 0-2.7-.5-3.6-1.4M12 5.5v13"/></svg></span><small>Total balances</small><strong>{{ totalBalance === null ? '—' : (totalBalance | number:'1.2-2') }}</strong><em>Combined client balances</em></div>
+</div>
+
+<section class="panel distinction-panel">
+  <div class="distinction-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+  <div><div class="panel-title">Different accounts, one connected system</div><p class="panel-text"><b>Client accounts</b> hold balances. <b>System users</b> sign in and manage bank operations. <b>Personal details</b> connect a person to a client account or a system user.</p></div>
+</section>
+
+<div class="error" *ngIf="message">{{ message }}</div>

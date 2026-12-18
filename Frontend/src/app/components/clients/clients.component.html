@@ -1,0 +1,78 @@
+<div class="page-heading">
+  <div><div class="eyebrow">BANK OPERATIONS</div><h1>Clients</h1><p>Manage bank accounts and account balances.</p></div>
+  <div class="heading-actions">
+    <button class="light-btn" type="button" (click)="load()">Refresh</button>
+    <button class="primary-btn" type="button" (click)="createOpen = !createOpen"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New client</button>
+  </div>
+</div>
+
+<div class="error" *ngIf="message">{{ message }}</div>
+
+<section class="panel" *ngIf="createOpen">
+  <div class="panel-bar"><div><div class="panel-title">Open a client account</div><p class="panel-text">A client is a bank account holder. Select their personal details and enter the account information. New accounts start at zero.</p></div></div>
+  <form #clientForm="ngForm" (ngSubmit)="create()" class="form-grid">
+    <label>Account holder (personal details) *
+      <select name="personId" [(ngModel)]="newClient.personId" required>
+        <option value="">Select personal details</option>
+        <option *ngFor="let person of persons" [value]="person.personId">{{ person.firstName }} {{ person.lastName }}</option>
+      </select>
+    </label>
+    <label>Account number *<input name="accountNumber" [(ngModel)]="newClient.accountNumber" required maxlength="20"></label>
+    <label>PIN *<input name="pinCode" [(ngModel)]="newClient.pinCode" required type="password" maxlength="100" autocomplete="new-password"></label>
+    <div class="form-actions span-2">
+      <button class="light-btn" type="button" (click)="createOpen = false">Cancel</button>
+      <button class="primary-btn" type="submit" [disabled]="clientForm.invalid || saving">{{ saving ? 'Saving…' : 'Create account' }}</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-bar">
+    <div class="panel-title">Client accounts <span class="count">{{ clients.length }}</span></div>
+    <form class="search-form" (ngSubmit)="search()"><input name="accountSearch" [(ngModel)]="accountSearch" placeholder="Find account number"><button class="light-btn" type="submit">Find</button><button class="light-btn" type="button" (click)="accountSearch = ''; load()">Clear</button></form>
+  </div>
+  <div class="loading" *ngIf="loading">Loading client accounts…</div>
+  <div class="table-wrap" *ngIf="!loading">
+    <table>
+      <thead><tr><th>Client ID</th><th>Account number</th><th>Person</th><th>Balance</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let client of clients">
+          <td>#{{ client.clientId }}</td>
+          <td><b>{{ client.accountNumber }}</b></td>
+          <td>{{ personName(client.person?.personId) }}</td>
+          <td>{{ client.accountBalance | number:'1.2-2' }}</td>
+          <td class="record-actions">
+            <button class="light-btn" type="button" (click)="openTransaction(client, 'deposit')"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-4-5h8"/></svg>Deposit</button>
+            <button class="light-btn" type="button" (click)="openTransaction(client, 'withdraw')"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>Withdraw</button>
+            <button class="light-btn" type="button" (click)="edit(client)"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11.5-11.5a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m14 6 4 4"/></svg>Edit</button>
+            <button class="danger-btn" type="button" (click)="remove(client)"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>Delete</button>
+          </td>
+        </tr>
+        <tr *ngIf="clients.length === 0"><td colspan="5" class="empty">No client accounts found.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel" *ngIf="selected">
+  <div class="panel-title">Update client account</div>
+  <form #editForm="ngForm" (ngSubmit)="save()" class="form-grid compact-form">
+    <label>Account number *<input name="editAccountNumber" [(ngModel)]="selected.accountNumber" required maxlength="20"></label>
+    <label>New PIN <input name="editPin" [(ngModel)]="selected.pinCode" type="password" maxlength="100" autocomplete="new-password"></label>
+    <div class="form-actions span-2">
+      <button class="light-btn" type="button" (click)="selected = null">Cancel</button>
+      <button class="primary-btn" type="submit" [disabled]="editForm.invalid">Save changes</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel" *ngIf="transactionClient">
+  <div class="panel-title">{{ transactionType === 'deposit' ? 'Deposit' : 'Withdraw' }} · {{ transactionClient.accountNumber }}</div>
+  <form #transactionForm="ngForm" (ngSubmit)="submitTransaction()" class="form-grid">
+    <label>Amount *<input name="transactionAmount" [(ngModel)]="transactionAmount" required type="number" min="0.01" step="0.01"></label>
+    <div class="form-actions span-2">
+      <button class="light-btn" type="button" (click)="transactionClient = null">Cancel</button>
+      <button class="primary-btn" type="submit" [disabled]="transactionForm.invalid">Confirm</button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,129 @@
+<div class="page-heading">
+  <div><div class="eyebrow">BANK MANAGEMENT</div><h1>{{ title }}</h1><p>Manage {{ title.toLowerCase() }} with the fields below.</p></div>
+  <div class="heading-actions">
+    <button class="light-btn" type="button" (click)="load()"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8m0-4v4h4M4 13a8 8 0 0 0 14 5l2-2m0 4v-4h-4"/></svg>Refresh</button>
+    <button class="primary-btn" type="button" (click)="startNew()" *ngIf="path !== 'transfers' && path !== 'login-logs'"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add {{ path === 'persons' ? 'personal details' : path === 'users' ? 'system user' : path === 'currencies' ? 'currency' : 'country' }}</button>
+    <button class="primary-btn" type="button" (click)="startNew()" *ngIf="path === 'transfers'"><svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4"/></svg>New transfer</button>
+  </div>
+</div>
+
+<div class="error" *ngIf="message">{{ message }}</div>
+
+<section class="panel" *ngIf="path === 'currencies'">
+  <div class="panel-title">Currency converter</div>
+  <form #convertForm="ngForm" (ngSubmit)="convert()" class="form-grid converter-form">
+    <label>From *
+      <select name="sourceCode" [(ngModel)]="conversion.sourceCode" required>
+        <option value="">Choose currency</option>
+        <option *ngFor="let currency of currencies" [value]="currency.currencyCode">{{ currency.currencyCode }} · {{ currency.currencyName }}</option>
+      </select>
+    </label>
+    <label>To *
+      <select name="destinationCode" [(ngModel)]="conversion.destinationCode" required>
+        <option value="">Choose currency</option>
+        <option *ngFor="let currency of currencies" [value]="currency.currencyCode">{{ currency.currencyCode }} · {{ currency.currencyName }}</option>
+      </select>
+    </label>
+    <label>Amount *<input name="convertAmount" [(ngModel)]="conversion.amount" type="number" min="0.01" step="0.01" required></label>
+    <div class="form-actions"><button class="primary-btn" type="submit" [disabled]="convertForm.invalid">Convert</button></div>
+    <p class="conversion-result span-2" *ngIf="conversionResult !== null">Converted amount: <strong>{{ conversionResult | number:'1.2-2' }}</strong></p>
+  </form>
+</section>
+
+<section class="panel" *ngIf="formOpen">
+  <div class="panel-bar">
+    <div><div class="panel-title">{{ editingId === null ? 'Add' : 'Edit' }} {{ path === 'persons' ? 'personal details' : path === 'users' ? 'system user' : path === 'currencies' ? 'currency' : path === 'countries' ? 'country' : 'transfer' }}</div><p class="panel-text">Enter information in the fields. No request data needs to be typed manually.</p></div>
+    <button class="icon-btn" type="button" (click)="closeForm()" aria-label="Close">×</button>
+  </div>
+
+  <form #recordForm="ngForm" (ngSubmit)="save()" class="form-grid">
+    <ng-container *ngIf="path === 'persons'">
+      <label>First name *<input name="firstName" [(ngModel)]="form.firstName" required maxlength="50"></label>
+      <label>Last name *<input name="lastName" [(ngModel)]="form.lastName" required maxlength="50"></label>
+      <label>Email<input name="email" [(ngModel)]="form.email" type="email" maxlength="100"></label>
+      <label>Phone<input name="phone" [(ngModel)]="form.phone" type="tel" maxlength="20"></label>
+    </ng-container>
+
+    <ng-container *ngIf="path === 'users'">
+      <div class="photo-editor span-2">
+        <div class="photo-preview" *ngIf="form.userPhoto; else emptyUserPhoto"><img [src]="form.userPhoto" alt="System user profile preview"></div>
+        <ng-template #emptyUserPhoto><div class="photo-preview photo-placeholder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c.5-4.2 3-6.5 7.5-6.5s7 2.3 7.5 6.5"/></svg></div></ng-template>
+        <div class="photo-editor-copy"><b>System user photo</b><p>Give this sign-in account a recognizable profile.</p><div class="photo-actions"><label class="upload-file-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>Choose photo<input type="file" accept="image/png,image/jpeg,image/webp" (change)="selectUserPhoto($event)"></label><button class="text-btn" type="button" *ngIf="form.userPhoto" (click)="form.userPhoto = ''">Remove photo</button></div></div>
+      </div>
+      <p class="form-help span-2">Photos are stored in this browser only. The current backend user record has no profile-photo field.</p>
+      <label class="span-2" *ngIf="editingId === null">Personal details for this user *
+        <select name="personId" [(ngModel)]="form.personId" required>
+          <option value="">Select personal details</option>
+          <option *ngFor="let person of persons" [value]="person.personId">{{ person.firstName }} {{ person.lastName }}</option>
+        </select>
+      </label>
+      <label>Username *<input name="username" [(ngModel)]="form.username" required maxlength="50"></label>
+      <label>Password <input name="password" [(ngModel)]="form.password" [required]="editingId === null" type="password" maxlength="100" autocomplete="new-password"></label>
+      <label>Permissions *<input name="permissions" [(ngModel)]="form.permissions" required type="number" step="1"></label>
+      <p class="form-help span-2">System users sign in to manage the workspace. Use -1 for full access; other permission values follow the bank project's bit-mask numbers.</p>
+    </ng-container>
+
+    <ng-container *ngIf="path === 'currencies'">
+      <label>Currency code *<input name="currencyCode" [(ngModel)]="form.currencyCode" required maxlength="3" placeholder="USD"></label>
+      <label>Currency name *<input name="currencyName" [(ngModel)]="form.currencyName" required maxlength="100" placeholder="US Dollar"></label>
+      <label>Rate *<input name="rate" [(ngModel)]="form.rate" required type="number" min="0.000001" step="0.000001"></label>
+    </ng-container>
+
+    <ng-container *ngIf="path === 'countries'">
+      <label>Country name *<input name="countryName" [(ngModel)]="form.countryName" required maxlength="100"></label>
+      <label>Currency *
+        <select name="currencyId" [(ngModel)]="form.currencyId" required>
+          <option value="">Choose currency</option>
+          <option *ngFor="let currency of currencies" [value]="currency.currencyId">{{ currency.currencyCode }} · {{ currency.currencyName }}</option>
+        </select>
+      </label>
+    </ng-container>
+
+    <ng-container *ngIf="path === 'transfers'">
+      <label>From account *
+        <select name="sourceClientId" [(ngModel)]="form.sourceClientId" required>
+          <option value="">Choose account</option>
+          <option *ngFor="let client of clients" [value]="client.clientId">{{ client.accountNumber }} · {{ client.accountBalance | number:'1.2-2' }}</option>
+        </select>
+      </label>
+      <label>To account *
+        <select name="destinationClientId" [(ngModel)]="form.destinationClientId" required>
+          <option value="">Choose account</option>
+          <option *ngFor="let client of clients" [value]="client.clientId">{{ client.accountNumber }} · {{ client.accountBalance | number:'1.2-2' }}</option>
+        </select>
+      </label>
+      <label>Amount *<input name="amount" [(ngModel)]="form.amount" required type="number" min="0.01" step="0.01"></label>
+      <p class="form-help span-2">The server checks available funds and updates both account balances.</p>
+    </ng-container>
+
+    <div class="form-actions span-2">
+      <button class="light-btn" type="button" (click)="closeForm()">Cancel</button>
+      <button class="primary-btn" type="submit" [disabled]="recordForm.invalid || saving">{{ saving ? 'Saving…' : path === 'transfers' ? 'Confirm transfer' : 'Save' }}</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-bar"><div class="panel-title">{{ title }} <span class="count">{{ records.length }}</span></div></div>
+  <div class="loading" *ngIf="loading">Loading {{ title.toLowerCase() }}…</div>
+  <div class="record-list" *ngIf="!loading">
+    <article class="record" *ngFor="let row of records">
+      <div class="record-main">
+        <ng-container *ngIf="path === 'users'; else standardRecordIcon">
+          <span class="profile-avatar" *ngIf="userPhotos.getPhoto(idOf(row)) as photo; else userInitials"><img [src]="photo" alt="System user profile photo"></span>
+          <ng-template #userInitials><span class="profile-avatar">{{ initials(row.username) }}</span></ng-template>
+        </ng-container>
+        <ng-template #standardRecordIcon><span class="record-id" [class.currency-mark]="path === 'currencies'">{{ path === 'currencies' ? currencySymbol(row.currencyCode) : '#' + (idOf(row) || '—') }}</span></ng-template>
+        <div><b>{{ summary(row) }}</b>
+          <p *ngIf="path === 'transfers'">{{ row.transferDate | date:'medium' }} <span class="performed-by"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.3-3.2 2.2-5 5.5-5s5.2 1.8 5.5 5m1-9h5m-2.5-2.5v5"/></svg>By {{ row.performedBy?.username || 'User not returned by API' }}</span></p>
+          <p *ngIf="path !== 'transfers'">{{ path === 'users' ? 'System user · sign-in account' : path === 'persons' ? 'Personal details record' : path === 'login-logs' ? (row.loginTime | date:'medium') : path === 'countries' ? 'Country and currency' : 'Currency details' }}</p>
+        </div>
+      </div>
+      <div class="record-actions">
+        <button class="light-btn" type="button" *ngIf="supportsEdit()" (click)="edit(row)">Edit</button>
+        <button class="danger-btn" type="button" *ngIf="path !== 'transfers' && path !== 'login-logs'" (click)="remove(row)">Delete</button>
+      </div>
+    </article>
+    <div class="empty" *ngIf="records.length === 0">No records found.</div>
+  </div>
+</section>

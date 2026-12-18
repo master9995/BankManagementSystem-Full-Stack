@@ -1,0 +1,23 @@
+<div class="login-page">
+  <button class="theme-toggle login-theme-toggle" type="button" (click)="toggleTheme()"><svg *ngIf="darkMode; else loginMoon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><ng-template #loginMoon><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.4A8.5 8.5 0 0 1 8.6 4 8.5 8.5 0 1 0 20 15.4Z"/></svg></ng-template>{{ darkMode ? 'Light mode' : 'Dark mode' }}</button>
+  <div class="login-brand">
+    <div class="brand-mark">
+      <ng-container *ngIf="branding.image$ | async as logo; else loginBrandIcon"><img [src]="logo" alt="Royal Bank logo"></ng-container>
+      <ng-template #loginBrandIcon><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h34L24 8 7 19Z"/><path d="M10 22h28M12 38h24M9 42h30M15 23v13m8-13v13m8-13v13m8-13v13"/><circle cx="36" cy="12" r="5"/></svg></ng-template>
+    </div>
+    <div><strong>ROYAL BANK</strong><span>MANAGEMENT PORTAL</span></div>
+  </div>
+  <form class="login-card" (ngSubmit)="login()">
+    <div class="eyebrow">SECURE ACCESS</div>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to continue to your Royal Bank workspace.</p>
+    <label>Username</label>
+    <input type="text" name="username" [(ngModel)]="username" placeholder="Enter your username" autocomplete="username">
+    <label>Password</label>
+    <input type="password" name="password" [(ngModel)]="password" placeholder="Enter your password" autocomplete="current-password">
+    <div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <button class="primary-btn full" type="submit" [disabled]="loading">{{ loading ? 'Signing in...' : 'Sign in securely' }}</button>
+    <div class="login-foot">Secure access for authorized personnel only.</div>
+  </form>
+  <div class="login-copy">© 2026 Royal Bank. All rights reserved.</div>
+</div>
